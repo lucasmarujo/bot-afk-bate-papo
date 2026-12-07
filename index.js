@@ -159,6 +159,13 @@ client.once(Events.ClientReady, async (c) => {
     await guild.channels.fetch();
     await guild.members.fetchMe();
     if (warnMissingPermissions(guild)) log('Permissões OK.');
+    // O bot nunca fica em call. Se sobrou uma conexão antiga, sai dela.
+    if (guild.members.me?.voice.channelId) {
+      await guild.members.me.voice
+        .disconnect('Bot de AFK não fica em call')
+        .then(() => log('Saí de uma call que tinha ficado aberta.'))
+        .catch((err) => log('Não consegui sair da call antiga:', err.message));
+    }
     // Quem já estava ensurdecido quando o bot ligou começa a contar a partir de agora.
     const people = await humansInWatchChannel(guild);
     tracker.sync(people.map(({ state }) => ({ id: state.id, deaf: isDeaf(state) })), Date.now());
